@@ -1,4 +1,4 @@
-import { JsonWebTokenError } from "jsonwebtoken"
+import { jwt } from "jsonwebtoken"
 import { User } from "../models/user.model.js"
 import { ApiError } from "../utils/ApiError.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
@@ -64,7 +64,7 @@ const registerUser = asyncHandler( async(req,res)=>{
         country
     })
     
-    const createdUser = await User.findById(user._id).select("-pssword -refreshToken")
+    const createdUser = await User.findById(user._id).select("-password -refreshToken")
 
     if(!createdUser){
         throw new ApiError(500,"Something went Wrong while regustering the user")
@@ -95,11 +95,15 @@ const loginUser = asyncHandler( async(req,res)=>{
 
     const isPasswordValid = await user.isPasswordValid(passward)
 
+    if (!isPasswordValid){
+        throw new ApiError(401, "Invalid user crediential....")
+    }
+
     const{accessToken, refreshToken} = await generateAccessAndRefereshTokens(user._id)
     console.log(accessToken)
 
 
-    const loggedInUser = await User.findById(User._id).select("-passward -refreshToken")
+    const loggedInUser = await User.findById(user._id).select("-passward -refreshToken")
 
     const options = {
         httpOnly:true,
@@ -111,7 +115,7 @@ const loginUser = asyncHandler( async(req,res)=>{
     .cookie("accessToken", accessToken, options)
     .cookie("refreshToken", refreshToken, option)
     .json(
-        new ApiError(
+        new ApiResponse(
             200,
             {
                 user: loggedInUser, accessToken, refreshToken
@@ -187,11 +191,94 @@ const refreshAccessToken = asyncHandler(async(req,res)=>{
 
 })
 
+const updateprofileImage = asyncHandler(async(req,res)=>{
+    const ProfileImagepath = req.file?.path
+
+    if(!ProfileImagepath){
+        throw new ApiError(400, "cover image file is missing")
+    }
+
+    const profileImage = await uploadOnCloudinary(ProfileImagepath)
+
+    if(!profileImage){
+        throw new ApiError(400,"error while uploading the image")
+    }
+
+    const user = await User.findByIdAndUpdate(req.user?._id,
+        {
+            $set:{
+                profileImage: profileImage.url
+            }
+        },
+        {
+            new:true
+        }
+    ).select("-password")
+
+    return res
+    .status(200)
+    .json(new ApiResponse(200,user, "Profile Image uploaded successfully"))
+
+})
+
+const changeCurrentPassword = asyncHandler(async(req,res)=>{
+    const {oldPassword, newPassword} = req.body
+    const user = await User.findById(req.user?._id)
+
+    const ispasswordCorrect = await user.ispasswordCorrect(oldPassword)
+
+    if(!ispasswordCorrect){
+        throw new ApiError(404, "Invalid old Password")
+    }
+
+    user.password = newPassword
+    await user.save({validateBeforeSave: false})
+
+    return res.status(200)
+    .json(new ApiResponse(200,{},"Password change successfully"))
+
+})
+
+const getCurrentUser = asyncHandler(async(req,res)=>{
+    return res
+    .status(200)
+    .json(new ApiResponse(200, req.user,"current user fetches successfully"))
+})
+
+const updateAccountDetail = asyncHandler(async(req,res)=>{
+    const {fullName, email, phone, country} = req.body
+
+    if(!fullName || !email || !phone || !country){
+        throw new ApiError(400, "all fields are required")
+    }
+
+    const user = await User.findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set:{
+                fullName: fullName,
+                email: email,
+                phone: phone,
+                country: country
+            }
+        },
+        {new:true}
+    ).select("-password")
+
+    return res
+    .status(200)
+    .json(new ApiResponse(200, "account details updates successfully"))
+})
+
 
 
 export {
     registerUser,
     loginUser,
     logoutUser,
-    refreshAccessToken
+    refreshAccessToken,
+    updateprofileImage,
+    changeCurrentPassword,
+    getCurrentUser,
+    updateAccountDetail
 }
