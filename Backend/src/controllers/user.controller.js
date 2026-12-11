@@ -267,7 +267,7 @@ const updateAccountDetail = asyncHandler(async(req,res)=>{
 
     return res
     .status(200)
-    .json(new ApiResponse(200, "account details updates successfully"))
+    .json(new ApiResponse(200,user, "account details updates successfully"))
 })
 
 
