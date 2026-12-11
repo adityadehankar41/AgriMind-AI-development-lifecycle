@@ -43,4 +43,4 @@ const cropeCycleSchema = new Schema({
 },{timestamps:true})
 
 
-export const cropeCycle = mongoose.model("cropeCycle",cropeCycleSchema)
+export const CropCycle = mongoose.model("CropCycle",cropeCycleSchema)
