@@ -18,9 +18,11 @@ import userRouter from './routes/user.routes.js'
 import farmRouter from"./routes/farm.routes.js"
 import cropCycle from "./routes/cropCycle.routes.js"
 import soilAnalysis from "./routes/soilAnalysis.router.js"
+import diseasesAnalysisRouter from "./routes/diseasesAnalysis.routes.js"
 
 app.use("/api/v1/users", userRouter)
 app.use("/api/v1/farm", farmRouter)
 app.use("/api/v1/cropCycle", cropCycle)
 app.use("/api/v1/soilAnalysis", soilAnalysis)
+app.use("/api/v1/diseasesAnalysis", diseasesAnalysisRouter)
 export {app}
