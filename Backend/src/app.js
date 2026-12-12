@@ -35,10 +35,11 @@ app.use("/api/v1/cropCycle", cropCycle)
 app.use("/api/v1/soilAnalysis", soilAnalysis)
 app.use("/api/v1/diseasesAnalysis", diseasesAnalysisRouter)
 app.use("/api/v1/treatment", treatmentRouter)
-export {app}
 app.use("/api/v1/crop-recommendations", cropRecommendationRouter);
 app.use("/api/v1/yield-Prediction", yieldPredictionRouter);
 app.use("/api/v1/wheather-Record", wheatherRecordRouter);
 app.use("/api/v1/farm-Task", farmTaskRouter);
 app.use("/api/v1/chat-sessions", chatSessionRouter);
 app.use("/api/v1/chat-Message", chatMessageRouter);
+
+export {app}
