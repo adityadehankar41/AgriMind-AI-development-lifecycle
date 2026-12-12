@@ -19,10 +19,26 @@ import farmRouter from"./routes/farm.routes.js"
 import cropCycle from "./routes/cropCycle.routes.js"
 import soilAnalysis from "./routes/soilAnalysis.router.js"
 import diseasesAnalysisRouter from "./routes/diseasesAnalysis.routes.js"
+import treatmentRouter from "./routes/treatment.routes.js"
+import cropRecommendationRouter from "./routes/cropRecommendation.routes.js"
+import yieldPredictionRouter from"./routes/yieldPrediction.routes.js"
+import wheatherRecordRouter from "./routes/wheatherRecord.router.js"
+import farmTaskRouter from "./routes/farmTask.routes.js"
+import chatSessionRouter from "./routes/chatSession.routes.js"
+import chatMessageRouter from "./routes/chatMessage.router.js"
+
+
 
 app.use("/api/v1/users", userRouter)
 app.use("/api/v1/farm", farmRouter)
 app.use("/api/v1/cropCycle", cropCycle)
 app.use("/api/v1/soilAnalysis", soilAnalysis)
 app.use("/api/v1/diseasesAnalysis", diseasesAnalysisRouter)
+app.use("/api/v1/treatment", treatmentRouter)
 export {app}
+app.use("/api/v1/crop-recommendations", cropRecommendationRouter);
+app.use("/api/v1/yield-Prediction", yieldPredictionRouter);
+app.use("/api/v1/wheather-Record", wheatherRecordRouter);
+app.use("/api/v1/farm-Task", farmTaskRouter);
+app.use("/api/v1/chat-sessions", chatSessionRouter);
+app.use("/api/v1/chat-Message", chatMessageRouter);
