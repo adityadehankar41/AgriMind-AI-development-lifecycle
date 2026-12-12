@@ -17,8 +17,10 @@ app.use(cookieParser()) //this is for cookis from userbrowser
 import userRouter from './routes/user.routes.js'
 import farmRouter from"./routes/farm.routes.js"
 import cropCycle from "./routes/cropCycle.routes.js"
+import soilAnalysis from "./routes/soilAnalysis.router.js"
 
 app.use("/api/v1/users", userRouter)
 app.use("/api/v1/farm", farmRouter)
 app.use("/api/v1/cropCycle", cropCycle)
+app.use("/api/v1/soilAnalysis", soilAnalysis)
 export {app}
