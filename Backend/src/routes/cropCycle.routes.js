@@ -1,5 +1,5 @@
 import {Router} from "express"
-import { createCropCycle, getAllCropCycles,getCropCycleById, updateCropCycle, deleteCropCycle } from "../controllers/cropeCycle.controller.js"
+import { createCropCycle, getAllCropCycle,getCropCycleById, updateCropCycle, deleteCropCycle } from "../controllers/cropeCycle.controller.js"
 import {verifyJWT} from "../middleware/auth.middleware.js"
 
 const router = Router()
@@ -7,7 +7,7 @@ const router = Router()
 // Farm-specific crop routes
 router.route("/farms/:farmId/crops")
     .post(verifyJWT, createCropCycle)
-    .get(verifyJWT, getAllCropCycles);
+    .get(verifyJWT, getAllCropCycle);
 
 // Individual crop routes
 router.route("/crops/:cropCycleId")

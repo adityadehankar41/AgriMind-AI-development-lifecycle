@@ -1,7 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import { User } from "./user.model.js";
 import { Farm } from "./farm.model.js";
-import { cropeCycle } from "./cropeCycle.model.js";
+import { CropCycle } from "./cropCycle.model.js";
 
 const diseaseAnalysisSchema = new Schema({
     owner:{
@@ -14,7 +14,7 @@ const diseaseAnalysisSchema = new Schema({
     },
     cropCycle:{
         type: Schema.Types.ObjectId,
-        ref: cropeCycle
+        ref: CropCycle
     },
     image_url:{
         type:String

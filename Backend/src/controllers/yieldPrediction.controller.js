@@ -5,7 +5,7 @@ import { CropCycle } from "../models/cropCycle.model.js";
 
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
+import { asyncHandler } from "../utils/asynchandelar.js";
 
 
 // 1. Create Yield Prediction

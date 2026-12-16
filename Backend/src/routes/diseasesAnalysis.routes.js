@@ -2,10 +2,12 @@ import { Router } from "express";
 import { verifyJWT } from "../middleware/auth.middleware.js";
 import { createDiseaseAnalysis, deleteDiseaseAnalysis, getAllDiseaseAnalyses, getDiseaseAnalysisById, predictDisease, updateDiseaseAnalysis } from "../controllers/diseasesAnalysis.controller.js";
 
+import { upload } from "../middleware/multer.middleware.js";
+
 const router = Router()
 
 router.route("/farms/:farmId/disease-analysis")
-.post(verifyJWT,uploadOnCloudinary.single("image"),createDiseaseAnalysis)
+.post(verifyJWT,upload.single("image"),createDiseaseAnalysis)
 .get(verifyJWT,getAllDiseaseAnalyses)
 
 

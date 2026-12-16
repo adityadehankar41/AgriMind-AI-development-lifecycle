@@ -1,11 +1,12 @@
 import {Router} from "express"
-import { loginUser, registerUser,loginUser, refreshAccessToken, updateprofileImage, changeCurrentPassword, getCurrentUser } from "../controllers/user.controller"
-import { verifyJWT } from "../middleware/auth.middleware"
+import { loginUser, registerUser, refreshAccessToken, updateprofileImage, changeCurrentPassword, getCurrentUser } from "../controllers/user.controller.js"
+import { verifyJWT } from "../middleware/auth.middleware.js"
+import { upload } from "../middleware/multer.middleware.js"
 
 const router = Router()
 
 router.route("/register").post(
-    uploadOnCloudinary.fields([
+    upload.fields([
         {
             name: "profileImage",
             maxCount: 1

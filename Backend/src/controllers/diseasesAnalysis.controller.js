@@ -1,4 +1,4 @@
-import {  diseaseAnalysis, diseaseAnalysis } from "../models/diseaseAnalysis.model.js";
+import {  diseaseAnalysis } from "../models/diseaseAnalysis.model.js";
 import { Farm } from "../models/farm.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";

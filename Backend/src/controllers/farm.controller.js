@@ -1,4 +1,4 @@
-import { jwt } from "jsonwebtoken"
+import jwt from "jsonwebtoken";
 import { asyncHandler } from "../utils/asynchandelar.js"
 import { ApiError } from "../utils/ApiError.js"
 import { User } from "../models/user.model.js"

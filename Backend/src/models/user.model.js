@@ -1,5 +1,5 @@
 import mongoose, {Schema} from "mongoose";
-import jwt from "jsonwebtoken"
+import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt"
 
 const userschema = new Schema({
@@ -28,7 +28,7 @@ const userschema = new Schema({
     phone:{
         type: String,
         required: true,
-        unique: ture
+        unique: true
     },
     password:{
         type: String,
@@ -60,17 +60,17 @@ const userschema = new Schema({
 },{timestamps: true})
 
 
-userSchema.pre("save", async function () {
+userschema.pre("save", async function () {
     if (!this.isModified("password")) return;
 
     this.password = await bcrypt.hash(this.password, 10);
 });
 
-userSchema.methods.isPasswordCorrect = async function(password){
+userschema.methods.isPasswordCorrect = async function(password){
     return await bcrypt.compare(password, this.password)
 }
 
-userSchema.methods.generateAccessToken = function(){
+userschema.methods.generateAccessToken = function(){
     return jwt.sign(
         {
             _id: this._id,
@@ -84,7 +84,7 @@ userSchema.methods.generateAccessToken = function(){
         }
     )
 }
-userSchema.methods.generateRefreshToken = function(){
+userschema.methods.generateRefreshToken = function(){
     return jwt.sign(
         {
             _id: this._id
