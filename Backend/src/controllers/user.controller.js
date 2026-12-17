@@ -8,8 +8,8 @@ import { uploadOnCloudinary } from "../utils/cloudinary.js"
 const generateAccessAndRefereshTokens = async(userId)=>{
     try {
         const user = await User.findById(userId)
-        const accessToken = user.generatrAccessToken()
-        const refreshToken = user.generateRefreshToken()
+        const accessToken = user.generateAccessToken();
+        const refreshToken = user.generateRefreshToken();
 
         user.refreshToken = refreshToken
         await user.save({validateBeforeSave: false})
@@ -20,6 +20,7 @@ const generateAccessAndRefereshTokens = async(userId)=>{
         }
 
     } catch (error) {
+        console.log("JWT Error:", error);
         throw new ApiError(500,"Something went wrong while generating refresh and access token")
     }
 }
@@ -36,9 +37,9 @@ const registerUser = asyncHandler( async(req,res)=>{
     //check for user creation
     // return res 
 
-    const {fullName,email, username, passward,phone,country} = req.body
+    const {fullName,email, username, password,phone,country} = req.body
     if(
-        [fullName, email, username, passward,country].some((field)=>field?.trim()=="")
+        [fullName, email, username, password,country].some((field)=>field?.trim()=="")
     ){
         throw new ApiError(400, "All fields are required")
     }
@@ -50,15 +51,19 @@ const registerUser = asyncHandler( async(req,res)=>{
     }
    
 
-    const profileImageLocalPath = req.file?.profileImage[0]?.path
+    // const profileImageLocalPath = req.file?.profileImage[0]?.path
+    const profileImageLocalPath = req.file?.path;
     
+    if (!profileImageLocalPath) {
+    throw new ApiError(400, "Profile image is required");}
+
     const profileImage = await uploadOnCloudinary(profileImageLocalPath)
 
     const user = await User.create({
         fullName,
         profileImage: profileImage?.url || "",
         email,
-        passward,
+        password,
         username: username.toLowerCase(),
         phone,
         country
@@ -79,21 +84,25 @@ const registerUser = asyncHandler( async(req,res)=>{
 
 const loginUser = asyncHandler( async(req,res)=>{
     
-    const{email, username,passward} = req.body
+   console.log("BODY:", req.body);
+console.log("CONTENT TYPE:", req.headers["content-type"]);
 
-    if(!username && !email){
+
+const { username, email, password } = req.body;
+
+    if(!username && !password){
         throw new ApiError(400, "username or email is required")
     }
 
     const user = await User.findOne({
-        $or: [{username},{email}]
+        $or: [{username}]
     })
 
     if(!user){
         throw new ApiError(404,"user dosent exist")
     }
 
-    const isPasswordValid = await user.isPasswordValid(passward)
+    const isPasswordValid = await user.isPasswordValid(password)
 
     if (!isPasswordValid){
         throw new ApiError(401, "Invalid user crediential....")
@@ -103,7 +112,7 @@ const loginUser = asyncHandler( async(req,res)=>{
     console.log(accessToken)
 
 
-    const loggedInUser = await User.findById(user._id).select("-passward -refreshToken")
+    const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
 
     const options = {
         httpOnly:true,
@@ -113,7 +122,7 @@ const loginUser = asyncHandler( async(req,res)=>{
     return res
     .status(200)
     .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, option)
+    .cookie("refreshToken", refreshToken, options)
     .json(
         new ApiResponse(
             200,
@@ -140,7 +149,7 @@ const logoutUser = asyncHandler(async(req,res)=>{
     )
 
     const options = {
-        httpOnlu:true,
+        httpOnly:true,
         secure: true
     }
     return res
@@ -159,7 +168,7 @@ const refreshAccessToken = asyncHandler(async(req,res)=>{
     
     try {
         const decodedToken = jwt.verify(iscomingRefreshToken,
-            process.env.REFRREFRESH_TOKEN_SECRET
+            process.env.REFRESH_TOKEN_SECRET
         )  
 
         const user = await User.findById(decodedToken?._id)
@@ -225,7 +234,7 @@ const changeCurrentPassword = asyncHandler(async(req,res)=>{
     const {oldPassword, newPassword} = req.body
     const user = await User.findById(req.user?._id)
 
-    const ispasswordCorrect = await user.ispasswordCorrect(oldPassword)
+    const ispasswordCorrect = await user.isPasswordValid(oldPassword)
 
     if(!ispasswordCorrect){
         throw new ApiError(404, "Invalid old Password")
