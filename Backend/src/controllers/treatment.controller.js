@@ -1,6 +1,7 @@
 import { diseaseAnalysis } from "../models/diseaseAnalysis.model.js";
 import { Treatment } from "../models/treatment.model.js";
 import { asyncHandler } from "../utils/asynchandelar.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
 
 const createTreatment = asyncHandler(async(req,res)=>{
     const {
@@ -16,12 +17,12 @@ const createTreatment = asyncHandler(async(req,res)=>{
         throw new ApiError(400, "Required fields are missing");
     }
 
-    const diseaseAnalysis = await diseaseAnalysis.findOne({
+    const diseaseAnalysisRecord = await diseaseAnalysis.findOne({
         _id: diseaseAnalysisId,
         owner: req.user._id
     })
 
-    if (!diseaseAnalysis) {
+    if (!diseaseAnalysisRecord) {
         throw new ApiError(404, "Disease analysis not found");
     }
 

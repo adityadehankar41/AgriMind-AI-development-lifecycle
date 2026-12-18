@@ -4,31 +4,34 @@ import { ApiError } from "../utils/ApiError.js"
 import { User } from "../models/user.model.js"
 import { ApiResponse } from "../utils/ApiResponse.js"
 import { CropCycle } from "../models/cropCycle.model.js";
+import { Farm } from "../models/farm.model.js";
 
 const createFarm =  asyncHandler(async(req,res)=>{
-    const {farmName,country,state,district,totalArea,soilType} = req.body
+    const {farmName,country,state,district,totalArea,areaUnit,soilType} = req.body
 
     if(!farmName||!country||!state||!district||!totalArea||!soilType){
         throw new ApiError(404, "all the fildes are required for rugistration")
     }
 
-    const user = await User.create({
+    const farm = await Farm.create({
+        owner: req.user._id,
         farmName,
         country,
         state,
         district,
         totalArea,
+        areaUnit,
         soilType
     })
 
-    const createFarm = await User.findById(user._id).select("-password")
+    const createFarm = await Farm.findById(farm._id)
 
     if(!createFarm){
         throw new ApiError(404, "something went wrong while creating Farm")
     }
 
     return res
-    .state(200)
+    .status(200)
     .json(new ApiResponse(200, "farm regustreated successfully"))
 })
 
@@ -60,15 +63,15 @@ const getFarmById = asyncHandler(async(req,res)=>{
 })
 
 const updateFarm = asyncHandler(async(req,res)=>{
-    const {farmName,country,state,district,totalArea,soilType} = req.body
+    const {farmName,country,state,district,totalArea,areaUnit,soilType} = req.body
 
     const {farmId} = req.params
 
-    if(!farmName||!country||!state||!district||!totalArea||!soilType){
+    if(!farmName||!country||!state||!district||!totalArea||!areaUnit||!soilType){
         throw new ApiError(404, "all the fildes are required")
     }
 
-    const updateuserFarm = await User.findByIdAndUpdate(
+    const updateuserFarm = await Farm.findByIdAndUpdate(
         {
             _id: farmId,
             owner: req.user._id
@@ -80,6 +83,7 @@ const updateFarm = asyncHandler(async(req,res)=>{
                 state:state,
                 district:district,
                 totalArea:totalArea,
+                areaUnit:areaUnit,
                 soilType:soilType
             }
         },

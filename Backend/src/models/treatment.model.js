@@ -63,7 +63,7 @@ const treatmentSchema = new mongoose.Schema(
 
         diseaseAnalysis: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "DiseaseAnalysis",
+            ref: "diseaseAnalysis",
             required: true,
             index: true
         },

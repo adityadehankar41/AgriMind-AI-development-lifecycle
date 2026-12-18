@@ -547,16 +547,16 @@ const getAllCropRecommendations = asyncHandler(async (req, res) => {
 // 7. Get Crop Recommendation By ID
 const getCropRecommendationById = asyncHandler(async (req, res) => {
 
-    const { recommendationId } = req.params;
+    const { recommendationById } = req.params;
 
-
-    if (!isValidId(recommendationId)) {
+    
+    if (!mongoose.Types.ObjectId.isValid(recommendationById)) {
         throw new ApiError(400, "Invalid recommendation ID");
     }
 
 
     const recommendation = await CropRecommendation.findOne({
-        _id: recommendationId,
+        _id: recommendationById,
         owner: req.user._id
     })
 
@@ -587,10 +587,10 @@ const getCropRecommendationById = asyncHandler(async (req, res) => {
 // 8. Update Crop Recommendation
 const updateCropRecommendation = asyncHandler(async (req, res) => {
 
-    const { recommendationId } = req.params;
+    const { recommendationById } = req.params;
 
 
-    if (!isValidId(recommendationId)) {
+    if (!isValidId(recommendationById)) {
         throw new ApiError(400, "Invalid recommendation ID");
     }
 
@@ -618,10 +618,24 @@ const updateCropRecommendation = asyncHandler(async (req, res) => {
     // Validate season
     if (updateData.season !== undefined) {
 
-        if (!allowedSeasons.includes(updateData.season)) {
-            throw new ApiError(400, "Invalid season");
+        if (typeof updateData.season !== "string") {
+            throw new ApiError(400, "Season must be a string");
         }
 
+        const season = updateData.season.trim().toLowerCase();
+
+        const validSeason = allowedSeasons.find(
+            s => s.toLowerCase() === season
+        );
+
+        if (!validSeason) {
+            throw new ApiError(
+                400,
+                `Invalid season. Allowed seasons: ${allowedSeasons.join(", ")}`
+            );
+        }
+
+        updateData.season = validSeason;
     }
 
 
@@ -658,7 +672,7 @@ const updateCropRecommendation = asyncHandler(async (req, res) => {
     const recommendation = await CropRecommendation.findOneAndUpdate(
 
         {
-            _id: recommendationId,
+            _id: recommendationById,
             owner: req.user._id
         },
 

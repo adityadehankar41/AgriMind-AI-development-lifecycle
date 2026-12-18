@@ -16,12 +16,15 @@ const diseaseAnalysisSchema = new Schema({
         type: Schema.Types.ObjectId,
         ref: CropCycle
     },
-    image_url:{
-        type:String
-    },
-    image_publicID:{
-        type:String
-    },
+    imageUrl: {
+    type: String,
+    required: true
+},
+
+imagePublicId: {
+    type: String,
+    required: true
+},
     confidence:{
         type: Number
     },

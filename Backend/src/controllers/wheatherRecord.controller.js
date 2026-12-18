@@ -91,10 +91,10 @@ const getAllWeatherRecords = asyncHandler(async (req, res) => {
 // 3. Get Weather Record By ID
 const getWeatherRecordById = asyncHandler(async (req, res) => {
 
-    const { weatherId } = req.params;
+    const { wheatherId } = req.params;
 
     const weatherRecord = await WeatherRecord.findOne({
-        _id: weatherId,
+        _id: wheatherId,
         owner: req.user._id
     }).populate("farm");
 
@@ -115,7 +115,7 @@ const getWeatherRecordById = asyncHandler(async (req, res) => {
 // 4. Update Weather Record
 const updateWeatherRecord = asyncHandler(async (req, res) => {
 
-    const { weatherId } = req.params;
+    const { wheatherId } = req.params;
 
     const allowedFields = [
         "temperature",
@@ -143,7 +143,7 @@ const updateWeatherRecord = asyncHandler(async (req, res) => {
 
     const weatherRecord = await WeatherRecord.findOneAndUpdate(
         {
-            _id: weatherId,
+            _id: wheatherId,
             owner: req.user._id
         },
         {
@@ -172,10 +172,10 @@ const updateWeatherRecord = asyncHandler(async (req, res) => {
 // 5. Delete Weather Record
 const deleteWeatherRecord = asyncHandler(async (req, res) => {
 
-    const { weatherId } = req.params;
+    const { wheatherId } = req.params;
 
     const weatherRecord = await WeatherRecord.findOneAndDelete({
-        _id: weatherId,
+        _id: wheatherId,
         owner: req.user._id
     });
 

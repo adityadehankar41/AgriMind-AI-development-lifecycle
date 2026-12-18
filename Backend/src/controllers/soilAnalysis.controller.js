@@ -45,7 +45,7 @@ const createSoilAnalysis = asyncHandler(async(req,res)=>{
             }
         }
 
-        const soilAnalysis = await soilAnalysis.create({
+        const soilAnalysisRecord  = await SoilAnalysis.create({
             owner: req.user._id,
             farm: farmId,
             cropCycleId: cropCycleId || undefined,
@@ -60,7 +60,7 @@ const createSoilAnalysis = asyncHandler(async(req,res)=>{
 
         return res
         .status(201)
-        .res(new ApiResponse(201, soilAnalysis,"soil Analysis record create successfully"))
+        .json(new ApiResponse(201, soilAnalysisRecord ,"soil Analysis record create successfully"))
 
 })
 
@@ -76,7 +76,7 @@ const getAllSoilAnalyses = asyncHandler(async(req,res)=>{
         throw new ApiError(404,"Farm not found")
     }
 
-    const soilAnalysis = await soilAnalysis.find({
+    const soilAnalysis = await SoilAnalysis.find({
         farm:farmId,
         owner: req.user._id
     }).sort({testedAt: -1})
@@ -92,7 +92,7 @@ const getAllSoilAnalyses = asyncHandler(async(req,res)=>{
 const getSoilAnalysisById = asyncHandler(async(req,res)=>{
     const{ soilAnalysisId } = req.params
 
-    const soilAnalysis = await soilAnalysis.findOne({
+    const soilAnalysis = await SoilAnalysis.findOne({
         _id: soilAnalysisId,
         owner: req.user._id
     })

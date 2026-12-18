@@ -29,8 +29,8 @@ const createCropCycle = asyncHandler(async(req,res)=>{
     const cropCycle = await CropCycle.create({
         owner: req.user._id,
         farm: farmId,
-        cropeName,
-        cropeVariety,
+        cropName,
+        cropVariety,
         area,
         areaUnit,
         sowingDate,

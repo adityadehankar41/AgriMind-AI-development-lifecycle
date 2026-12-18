@@ -29,13 +29,16 @@ const createDiseaseAnalysis = asyncHandler(async(req,res)=>{
     if(!uploadImage){
         throw new ApiError(400, "Image upload Failed")
     }
+    if (!uploadImage?.secure_url || !uploadImage?.public_id) {
+    throw new ApiError(400, "Image upload failed");
+}
 
-    const diseaseAnalysis = await diseaseAnalysis.create({
+    const diseaseAnalysisRecord = await diseaseAnalysis.create({
         owner: req.user._id,
         farm: farmId,
         cropCycle: cropeCycleId || undefined,
 
-        imageUrl:uploadImage.secure_url,
+        imageUrl: uploadImage.secure_url,
         imagePublicId: uploadImage.public_id,
         status: "pending"
     })
@@ -43,21 +46,23 @@ const createDiseaseAnalysis = asyncHandler(async(req,res)=>{
 
     return res
     .status(200)
-    .json(new ApiResponse(200, diseaseAnalysis,"Crop image uploaded successfully. Ready for disease prediction."))
+    .json(new ApiResponse(200, diseaseAnalysisRecord,"Crop image uploaded successfully. Ready for disease prediction."))
 })
 
 const predictDisease = asyncHandler(async(req,res)=>{
     const { diseaseAnalysisId } = req.params
 
-    const diseaseAnalysis = await diseaseAnalysis.findOne({
+    const diseaseAnalysisRecord = await diseaseAnalysis.findOne({
         _id: diseaseAnalysisId,
         owner: req.user._id
     })
+    console.log("Disease Analysis Record:", diseaseAnalysisRecord);
 
-    if(!diseaseAnalysis){
+
+    if(!diseaseAnalysisRecord){
         throw new ApiError(404, "Disease analysis not found")
     }
-    if(!diseaseAnalysis.imageUrl){
+    if(!diseaseAnalysisRecord.imageUrl){
         throw new ApiError(404, "crop image is not available")
     }
 
@@ -66,8 +71,8 @@ const predictDisease = asyncHandler(async(req,res)=>{
     if(!AI_SERVICE_URL){
         throw new ApiError(500, "AI service URL is not configured")
     }
-    diseaseAnalysis.status = "processing"
-    await diseaseAnalysis.save()
+    diseaseAnalysisRecord.status = "processing"
+    await diseaseAnalysisRecord.save()
 
     try {
 
@@ -109,7 +114,7 @@ const predictDisease = asyncHandler(async(req,res)=>{
             .json(
                 new ApiResponse(
                     200,
-                    diseaseAnalysis,
+                    diseaseAnalysisRecord,
                     "Disease prediction completed successfully"
                 )
             );
@@ -158,12 +163,12 @@ const getDiseaseAnalysisById = asyncHandler(async (req, res) => {
 
     const { diseaseAnalysisId } = req.params;
 
-    const diseaseAnalysis = await diseaseAnalysis.findOne({
+    const diseaseAnalysisRecord = await diseaseAnalysis.findOne({
         _id: diseaseAnalysisId,
         owner: req.user._id
     });
 
-    if (!diseaseAnalysis) {
+    if (!diseaseAnalysisRecord) {
         throw new ApiError(404, "Disease analysis not found");
     }
 
@@ -172,7 +177,7 @@ const getDiseaseAnalysisById = asyncHandler(async (req, res) => {
         .json(
             new ApiResponse(
                 200,
-                diseaseAnalysis,
+                diseaseAnalysisRecord,
                 "Disease analysis fetched successfully"
             )
         );
